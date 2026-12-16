@@ -1,0 +1,35 @@
+# engines are downloaded locally (scripts/get_stockfish.py), never committed
+engines/*
+!engines/README.md
+
+# local outputs and data
+results/
+data/
+books/
+*.pgn
+*.pgn.zst
+*.pgn.gz
+
+# model weights (share via releases / cloud storage instead)
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# secrets (lichess-bot config with your token lives in the lichess-bot folder, but just in case)
+config.yml
+.env
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
