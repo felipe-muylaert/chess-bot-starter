@@ -3,6 +3,7 @@ name = "chess-bot-starter"
 version = "0.1.0"
 description = "Write a chess bot in one Python method, measure it against Stockfish, put it on Lichess."
 requires-python = ">=3.10"
+license = { text = "MIT" }
 dependencies = ["chess>=1.10"]
 
 [project.optional-dependencies]

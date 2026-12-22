@@ -54,7 +54,7 @@ strength honestly, and how to get an official rating later. More prompts are
 You need **Python 3.10+** and git.
 
 ```bash
-git clone <this repo> chess-bot-starter
+git clone https://github.com/felipe-muylaert/chess-bot-starter.git
 cd chess-bot-starter
 python -m venv .venv                           # then activate it:
                                                #   Windows:     .venv\Scripts\Activate.ps1
@@ -315,3 +315,13 @@ verify a change. Prompts that work well:
   casual games only."*
 * *"My bot has played 60 rated games. Read its rating with scripts/lichess_rating.py and tell me what it
   means and how sure we can be."*
+
+---
+
+## License
+[MIT](LICENSE): use, change and share this code freely, just keep the notice.
+
+Two tools it works with are installed separately and have their own licence, GPL-3.0:
+[python-chess](https://github.com/niklasf/python-chess) and
+[Stockfish](https://github.com/official-stockfish/Stockfish). That only matters if you
+distribute a package that includes them: such a bundle must follow the GPL.
