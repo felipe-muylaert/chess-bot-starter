@@ -171,7 +171,7 @@ class AlphaBetaBot(Bot):
     # ---------------------------------------------------------------- search
     def _tick(self):
         self.nodes += 1
-        if self.deadline is not None and self.nodes % 512 == 0 and time.perf_counter() > self.deadline:
+        if self.deadline is not None and self.nodes % 32 == 0 and time.perf_counter() > self.deadline:
             raise TimeUp
 
     def _root(self, board, depth, moves):

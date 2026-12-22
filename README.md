@@ -15,9 +15,23 @@ Everything else is already done for you: a match runner with Elo estimates, thre
 to beat, a UCI wrapper so any chess GUI or Lichess can run your bot, and tests that check every
 bot automatically.
 
-> Using an AI assistant (Claude Code, Codex, Cursor, Copilot…)? Point it at
-> [AGENTS.md](AGENTS.md). It has the rules and the commands to verify its work. Example prompts
-> are [at the bottom](#working-with-an-ai-assistant).
+## Using an AI tool? Start here
+Open this folder in Claude Code, Codex, Cursor, Copilot, Gemini CLI… and paste:
+
+> Read AGENTS.md and take me through it from stage 1. Run each stage's check, show me the output, and
+> ask me before downloading anything. Then ask me what kind of chess bot I want to build.
+
+[AGENTS.md](AGENTS.md) tells the assistant what to install, how to test and validate, how to measure
+strength honestly, and how to get an official rating later. More prompts are
+[at the bottom](#working-with-an-ai-assistant).
+
+| Question | Command |
+|---|---|
+| Is my computer ready? | `python scripts/check_setup.py` |
+| Does everything work? | `python -m pytest -q` |
+| Is my bot correct? | `python scripts/validate_bot.py mybot` |
+| How strong is it? (estimate) | `python run_match.py --bot mybot --bot-time 0.3 --opponent alphabeta --games 40` |
+| What's its official rating? | [docs/lichess.md](docs/lichess.md), then `python scripts/lichess_rating.py MyNameBot` |
 
 ---
 
@@ -42,8 +56,12 @@ You need **Python 3.10+** and git.
 ```bash
 git clone <this repo> chess-bot-starter
 cd chess-bot-starter
+python -m venv .venv                           # then activate it:
+                                               #   Windows:     .venv\Scripts\Activate.ps1
+                                               #   macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt      # python-chess + pytest
 python scripts/get_stockfish.py                # downloads official Stockfish (~80 MB) into engines/
+python scripts/check_setup.py                  # everything in place? prints a fix if not
 python -m pytest -q                            # every bot passes the checks
 python run_match.py --list                     # see the available bots
 python run_match.py --bot greedy --opponent random --games 10
@@ -94,7 +112,8 @@ class MybotBot(Bot):
 
 ### Step 3: test and play it
 ```bash
-python -m pytest -q                                          # legal moves? board untouched? on time?
+python -m pytest -q                                          # the whole repo still works
+python scripts/validate_bot.py mybot                         # legal? no crash? on time? UCI? PASS/FAIL
 python run_match.py --bot mybot --opponent random --games 20  # beats random?
 python run_match.py --bot mybot --opponent greedy --games 40  # beats the beginner?
 python run_match.py --bot mybot --bot-time 0.5 --opponent alphabeta --games 40
@@ -212,6 +231,8 @@ The rules in short:
 * Bots play **challenge games only** (no lobby, no tournaments) and **no UltraBullet**.
 * Follow the Lichess Terms of Service: no sandbagging, constant aborting or rating boosting. Play
   **casual** games while you are still testing.
+* This is also how you get an **official, public rating**. It starts at 3000 for every bot and takes
+  many games to settle; `python scripts/lichess_rating.py <account>` says when it can be trusted.
 
 ---
 
@@ -252,8 +273,12 @@ uci_engine.py        any bot as a UCI engine (+ .bat / .sh wrappers)
 scripts/
   get_stockfish.py   download official Stockfish into engines/
   new_bot.py         create bots/<name>.py from the template
+  check_setup.py     is this machine ready? prints fixes
+  validate_bot.py    is this bot correct? PASS / FAIL
+  lichess_rating.py  read a bot's public Lichess rating
 tests/test_bots.py   automatic checks for every registered bot
-docs/lichess.md      going online
+docs/lichess.md      going online and getting the official rating
+AGENTS.md            instructions for AI assistants (CLAUDE.md, GEMINI.md and Copilot point to it)
 engines/  results/   local only (git-ignored)
 ```
 
@@ -261,10 +286,13 @@ engines/  results/   local only (git-ignored)
 
 ## 9. Troubleshooting
 
+First run `python scripts/check_setup.py`; it prints the fix for most of these.
+
 | Problem | Fix |
 |---|---|
 | `Stockfish not found` | `python scripts/get_stockfish.py`, or pass `--stockfish path/to/binary` |
 | macOS: "cannot be opened because the developer cannot be verified" | `xattr -d com.apple.quarantine engines/stockfish` |
+| PowerShell: "running scripts is disabled" when activating `.venv` | Skip activation and use `.venv\Scripts\python.exe` instead of `python` |
 | `python` not found (Windows) | Use `py`, or reinstall Python with "Add to PATH" ticked |
 | `ModuleNotFoundError: chess` | `python -m pip install -r requirements.txt` (same `python` you run with) |
 | My bot doesn't show in `--list` | File name must not start with `_`; class must subclass `Bot` and set a unique `name` |
@@ -285,3 +313,5 @@ verify a change. Prompts that work well:
   alphabeta evaluation as a new bot, and measure it against the original."*
 * *"Read AGENTS.md and docs/lichess.md. Walk me through putting `mybot` online on Lichess,
   casual games only."*
+* *"My bot has played 60 rated games. Read its rating with scripts/lichess_rating.py and tell me what it
+  means and how sure we can be."*

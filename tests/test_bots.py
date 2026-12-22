@@ -3,6 +3,7 @@
 A new bot in bots/ is picked up by these tests with no extra work: it must
 return legal moves, leave the board untouched, and respect a time budget.
 """
+import json
 import subprocess
 import sys
 import time
@@ -12,6 +13,7 @@ import chess
 import pytest
 
 from bots import BOTS, make_bot, parse_bot_args
+from bots.base import Bot
 from run_match import elo_from_score
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -81,3 +83,49 @@ def test_uci_engine_answers():
     board = chess.Board()
     board.push_uci("e2e4")
     assert chess.Move.from_uci(best[0].split()[1]) in board.legal_moves
+
+
+def run_script(*args):
+    return subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True, timeout=120)
+
+
+def test_check_setup_reports_ready():
+    result = run_script("scripts/check_setup.py", "--json")
+    report = json.loads(result.stdout)
+    assert result.returncode == 0 and report["ready"], result.stdout
+
+
+def test_validate_bot_passes_a_good_bot_and_rejects_an_unknown_one():
+    good = run_script("scripts/validate_bot.py", "greedy", "--games", "2", "--json")
+    assert good.returncode == 0 and json.loads(good.stdout)["pass"], good.stdout + good.stderr
+    assert run_script("scripts/validate_bot.py", "no_such_bot").returncode == 1
+
+
+def test_validator_catches_illegal_moves_board_changes_and_slow_moves():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from validate_bot import check_positions, check_time
+
+    class Illegal(Bot):
+        def choose_move(self, board):
+            return chess.Move.from_uci("a1a1")
+
+    class Messy(Bot):
+        def choose_move(self, board):
+            move = next(iter(board.legal_moves))
+            board.push(move)
+            return move
+
+    assert "illegal" in check_positions(Illegal, 0.1)[1]
+    assert "board modified" in check_positions(Messy, 0.1)[1]
+    assert check_time("x", 0.2, {"x": [0.1, 0.2]})[0] and not check_time("x", 0.2, {"x": [0.1, 0.9]})[0]
+
+
+def test_lichess_rating_knows_what_is_provisional():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from lichess_rating import summarize
+
+    perf = {"games": 5, "rating": 2400, "rd": 200, "prog": 0, "prov": True}
+    info = summarize({"username": "b", "title": "BOT", "perfs": {
+        "blitz": perf, "rapid": {"games": 80, "rating": 1500, "rd": 60, "prog": 0},
+        "bullet": {"games": 0, "rating": 3000, "rd": 500, "prog": 0, "prov": True}}})
+    assert [(r["speed"], r["established"]) for r in info["ratings"]] == [("blitz", False), ("rapid", True)]
